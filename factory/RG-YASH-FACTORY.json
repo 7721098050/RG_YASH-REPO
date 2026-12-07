@@ -1,0 +1,16 @@
+{
+	"name": "RG-YASH-FACTORY",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "26bac67e-17ce-48ad-bfa5-edc2534c3b10",
+		"tenantId": "d960111a-e3b0-4229-a30e-2d237af84859"
+	}
+}
