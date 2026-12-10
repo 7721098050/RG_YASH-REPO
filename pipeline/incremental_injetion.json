@@ -7,13 +7,13 @@
 				"type": "Copy",
 				"dependsOn": [
 					{
-						"activity": "last_cdc",
+						"activity": "current",
 						"dependencyConditions": [
 							"Succeeded"
 						]
 					},
 					{
-						"activity": "current",
+						"activity": "json_dynamic",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -31,7 +31,7 @@
 					"source": {
 						"type": "AzureSqlSource",
 						"sqlReaderQuery": {
-							"value": "select * from @{pipeline().parameters.schema}.@{pipeline().parameters.table} where @{pipeline().parameters.cdc_col} > '@{activity('last_cdc').output.value[0].cdc}'",
+							"value": "SELECT * FROM @{pipeline().parameters.schema}.@{pipeline().parameters.table} where @{pipeline().parameters.cdc_col} > \"@{activity('json_dynamic').output[0].value}\"",
 							"type": "Expression"
 						},
 						"queryTimeout": "02:00:00",
@@ -58,7 +58,7 @@
 				},
 				"inputs": [
 					{
-						"referenceName": "azure_sql",
+						"referenceName": "AzureSqldatabase2",
 						"type": "DatasetReference"
 					}
 				],
@@ -70,7 +70,7 @@
 							"conatiner": "bronze",
 							"folder": "user",
 							"file": {
-								"value": "@concat{pipeline().parameters.table,'_',variables('current')}",
+								"value": "@concat(pipeline().parameters.table,'_',variables('current'))",
 								"type": "Expression"
 							}
 						}
@@ -78,7 +78,24 @@
 				]
 			},
 			{
-				"name": "last_cdc",
+				"name": "current",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "current",
+					"value": {
+						"value": "@utcNow()",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "json_dynamic",
 				"type": "Lookup",
 				"dependsOn": [],
 				"policy": {
@@ -102,7 +119,7 @@
 						}
 					},
 					"dataset": {
-						"referenceName": "Json_dynamic",
+						"referenceName": "Json_2",
 						"type": "DatasetReference",
 						"parameters": {
 							"container": "bronze",
@@ -111,23 +128,6 @@
 						}
 					},
 					"firstRowOnly": false
-				}
-			},
-			{
-				"name": "current",
-				"type": "SetVariable",
-				"dependsOn": [],
-				"policy": {
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"variableName": "current",
-					"value": {
-						"value": "@utcNow()",
-						"type": "Expression"
-					}
 				}
 			}
 		],
