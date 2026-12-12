@@ -8,6 +8,11 @@
 				"dependsOn": [],
 				"userProperties": [],
 				"typeProperties": {
+					"items": {
+						"value": "@pipeline().parameters.loop_input",
+						"type": "Expression"
+					},
+					"isSequential": true,
 					"activities": [
 						{
 							"name": "auzure_sql_to_lake",
@@ -179,8 +184,14 @@
 												"type": "DatasetReference",
 												"parameters": {
 													"conatiner": "bronze",
-													"folder": "user",
-													"file": "@concat(pipeline().parameters.table,'_',variables('current'))"
+													"folder": {
+														"value": "@item().table",
+														"type": "Expression"
+													},
+													"file": {
+														"value": "@concat(item().table,'_',variables('current'))",
+														"type": "Expression"
+													}
 												}
 											},
 											"logStorageSettings": {
@@ -285,7 +296,10 @@
 												"type": "DatasetReference",
 												"parameters": {
 													"container": "bronze",
-													"folder": "@{pipeline().parameters.table}.cdc",
+													"folder": {
+														"value": "@{item().table}.cdc",
+														"type": "Expression"
+													},
 													"file": "empty.json"
 												}
 											}
